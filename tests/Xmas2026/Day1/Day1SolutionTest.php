@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Tests\Xmas2025\Day1;
+namespace Tests\Xmas2026\Day1;
 
-use Jean85\AdventOfCode\Xmas2025\Day1\Day1Solution;
+use Jean85\AdventOfCode\Xmas2026\Day1\Day1Solution;
 use PHPUnit\Framework\TestCase;
 
 class Day1SolutionTest extends TestCase

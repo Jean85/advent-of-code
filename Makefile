@@ -7,7 +7,7 @@ cs-fix:
 	vendor/bin/php-cs-fixer fix
 
 tests-today:
-	php -d memory_limit=4G vendor/bin/phpunit tests/Xmas2025/Day${TODAY}
+	php -d memory_limit=4G vendor/bin/phpunit tests/Xmas2026/Day${TODAY}
 
 solve-today:
 	php -d memory_limit=4G solve.php ${TODAY}

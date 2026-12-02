@@ -37,4 +37,11 @@ class Day1SolutionTest extends TestCase
 
         $this->assertSame('186276', $day1Solution->solve(self::TEST_INPUT));
     }
+
+    public function testPartTwo(): void
+    {
+        $day1Solution = new Day1Solution();
+
+        $this->assertSame('193050', $day1Solution->solveSecondPart(self::TEST_INPUT));
+    }
 }

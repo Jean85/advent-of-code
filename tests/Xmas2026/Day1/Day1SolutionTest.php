@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Xmas2026\Day1;
 
-use Jean85\AdventOfCode\Xmas2026\Day1\Day1Solution;
+use Jean85\AdventOfCode\Xmas2026\Day1\Day2Solution;
 use PHPUnit\Framework\TestCase;
 
 class Day1SolutionTest extends TestCase
@@ -33,14 +33,14 @@ class Day1SolutionTest extends TestCase
 
     public function test(): void
     {
-        $day1Solution = new Day1Solution();
+        $day1Solution = new Day2Solution();
 
         $this->assertSame('186276', $day1Solution->solve(self::TEST_INPUT));
     }
 
     public function testPartTwo(): void
     {
-        $day1Solution = new Day1Solution();
+        $day1Solution = new Day2Solution();
 
         $this->assertSame('193050', $day1Solution->solveSecondPart(self::TEST_INPUT));
     }

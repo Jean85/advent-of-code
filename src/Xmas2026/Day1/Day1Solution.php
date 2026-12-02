@@ -12,7 +12,16 @@ class Day1Solution implements SolutionInterface
     public function solve(?string $input = null): string
     {
         $input ??= Input::read(__DIR__);
+        $ids = explode("\n", $input);
+        $counter = [];
+        foreach ($ids as $id) {
+            $counter[$id] ??= 0;
+            ++$counter[$id];
+        }
 
-        return (string) $solution;
+        asort($counter);
+        $threeMostRecurrentIds = array_slice(array_keys($counter), offset: -3);
+
+        return (string) ($threeMostRecurrentIds[0] * $threeMostRecurrentIds[1] * $threeMostRecurrentIds[2]);
     }
 }

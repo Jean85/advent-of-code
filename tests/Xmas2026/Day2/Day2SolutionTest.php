@@ -20,9 +20,8 @@ class Day2SolutionTest extends TestCase
 
     public function testPartTwo(): void
     {
-        $this->markTestIncomplete();
         $day2Solution = new Day2Solution();
 
-        $this->assertSame('193050', $day2Solution->solveSecondPart(self::TEST_INPUT));
+        $this->assertSame('32', $day2Solution->solveSecondPart('rybryb'));
     }
 }

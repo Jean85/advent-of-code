@@ -31,17 +31,17 @@ class Coordinates
         return abs($this->x - $other->x) + abs($this->y - $other->y);
     }
 
-    public function moveToward(Direction $direction): self
+    public function moveToward(Direction $direction, int $times = 1): self
     {
         return match ($direction) {
-            Direction::Up => new self($this->x, $this->y - 1),
-            Direction::Down => new self($this->x, $this->y + 1),
-            Direction::Left => new self($this->x - 1, $this->y),
-            Direction::Right => new self($this->x + 1, $this->y),
-            Direction::UpLeft => $this->moveToward(Direction::Up)->moveToward(Direction::Left),
-            Direction::UpRight => $this->moveToward(Direction::Up)->moveToward(Direction::Right),
-            Direction::DownLeft => $this->moveToward(Direction::Down)->moveToward(Direction::Left),
-            Direction::DownRight => $this->moveToward(Direction::Down)->moveToward(Direction::Right),
+            Direction::Up => new self($this->x, $this->y - $times),
+            Direction::Down => new self($this->x, $this->y + $times),
+            Direction::Left => new self($this->x - $times, $this->y),
+            Direction::Right => new self($this->x + $times, $this->y),
+            Direction::UpLeft => $this->moveToward(Direction::Up, $times)->moveToward(Direction::Left, $times),
+            Direction::UpRight => $this->moveToward(Direction::Up, $times)->moveToward(Direction::Right, $times),
+            Direction::DownLeft => $this->moveToward(Direction::Down, $times)->moveToward(Direction::Left, $times),
+            Direction::DownRight => $this->moveToward(Direction::Down, $times)->moveToward(Direction::Right, $times),
         };
     }
 

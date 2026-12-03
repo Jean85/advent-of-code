@@ -84,11 +84,69 @@ class Day3SolutionTest extends TestCase
         $this->assertSame((string) $expected, $day3Solution->solve($input));
     }
 
-    public function testPartTwo(): void
+    public static function stepTwoDataProvider()
     {
-        self::markTestIncomplete();
+        return [
+            ['#...#
+.....
+.....
+.....
+#...#', 1],
+
+            ['.#...
+....#
+.....
+#....
+...#.', 1],
+
+            ['..#..
+.....
+#...#
+.....
+..#..', 1],
+
+            ['....#..
+.......
+#......
+.......
+......#
+.......
+..#....', 1],
+            ['#..#..#
+.......
+.......
+#..#..#
+.......
+.......
+#..#..#', 6],
+
+            ['..#....
+....#..
+.#....#
+...#...
+#....#.
+..#....
+....#..', 6],
+            ['#.###
+.##.#
+##.##
+.#.#.
+.##.#', 5],
+            ['#######
+#######
+#######
+#######
+#######
+#######
+#######', 196],
+        ];
+    }
+
+    #[DataProvider('stepTwoDataProvider')]
+    public function testPartTwo(string $input, int $expected): void
+    {
         $day3Solution = new Day3Solution();
 
-        $this->assertSame('32', $day3Solution->solveSecondPart('rybryb'));
+        $this->assertSame((string) $expected, $day3Solution->solveSecondPart($input));
     }
 }

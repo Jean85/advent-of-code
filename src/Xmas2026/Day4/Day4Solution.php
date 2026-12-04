@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace Jean85\AdventOfCode\Xmas2026\Day4;
 
 use Jean85\AdventOfCode\Input;
+use Jean85\AdventOfCode\SecondPartSolutionInterface;
 use Jean85\AdventOfCode\SolutionInterface;
 
-class Day4Solution implements SolutionInterface
+class Day4Solution implements SolutionInterface, SecondPartSolutionInterface
 {
     public function solve(?string $input = null): string
     {
@@ -20,5 +21,15 @@ class Day4Solution implements SolutionInterface
         }
 
         return (string) $total;
+    }
+
+    public function solveSecondPart(?string $input = null): string
+    {
+        $input ??= Input::read(__DIR__);
+        $input = str_replace(PHP_EOL, '', $input);
+
+        $barcode = Barcode::fromInput($input);
+
+        return (string) count($barcode->findShortestPattern());
     }
 }

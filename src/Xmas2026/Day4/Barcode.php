@@ -8,7 +8,11 @@ class Barcode
 {
     /** @var list<Color> */
     public readonly array $colors;
-    public function __construct(Color ...$colors)
+
+    /**
+     * @param list<Color> $colors
+     */
+    public function __construct(array $colors)
     {
         $this->colors = $colors;
     }
@@ -19,7 +23,7 @@ class Barcode
             |> str_split(...)
             |> array_map(static fn(string $char) => Color::from($char), ?);
 
-        return new self(...$colors);
+        return new self($colors);
     }
 
     public function countMinColors(): int
@@ -39,7 +43,7 @@ class Barcode
         foreach (range($this->countMinColors(), count($this->colors) - 1) as $length) {
             $pattern = array_slice($this->colors, 0, $length);
 
-            if ($this->matches(...$pattern)) {
+            if ($this->matches($pattern)) {
                 return $pattern;
             }
         }
@@ -47,7 +51,10 @@ class Barcode
         return $this->colors;
     }
 
-    private function matches(Color ...$pattern): bool
+    /**
+     * @param list<Color> $pattern
+     */
+    private function matches(array $pattern): bool
     {
         if (count($pattern) === 0) {
             return false;
@@ -59,7 +66,7 @@ class Barcode
                 // wildcard replaced, let's see if it matches the rest
                 $pattern[$j] = $color;
 
-                return $this->matches(...$pattern);
+                return $this->matches($pattern);
             }
 
             if ($color === Color::Unreadable) {

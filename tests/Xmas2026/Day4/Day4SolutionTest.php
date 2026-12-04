@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Xmas2026\Day4;
 
 use Jean85\AdventOfCode\Xmas2026\Day4\Day4Solution;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class Day4SolutionTest extends TestCase
@@ -23,19 +22,24 @@ o??v???y
         $this->assertSame('16', $day4Solution->solve($input));
     }
 
-    public static function stepTwoDataProvider(): array
+    public function testPartTwo(): void
     {
-        return [
-            ['rgbrgbrgbr', 3],
-        ];
-    }
-
-    #[DataProvider('stepTwoDataProvider')]
-    public function testPartTwo(string $input, int $expected): void
-    {
-        self::markTestIncomplete();
         $day4Solution = new Day4Solution();
+        $input = 'rro??
+?g
+?g???
+??r?????
+??g?
+??
+yy?v?o
+???v
+b?g??
+?y??v?or
+????r?o
+??
+?????
+?r??v?r';
 
-        $this->assertSame((string) $expected, $day4Solution->solveSecondPart($input));
+        $this->assertSame('16', $day4Solution->solveSecondPart($input));
     }
 }

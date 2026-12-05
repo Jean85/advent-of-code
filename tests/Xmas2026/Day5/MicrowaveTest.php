@@ -34,6 +34,7 @@ class MicrowaveTest extends TestCase
             [26, new Backspace(), 2],
             [2, new Backspace(), 0],
             [0, new Backspace(), 0],
+            [4_096, new Multiply(2), 8_192],
         ];
     }
 
@@ -43,6 +44,16 @@ class MicrowaveTest extends TestCase
         $display = $button->press(Display::fromInt($start));
 
         $this->assertSame($expectedResult, $display->getAsInt());
+    }
+
+    public function testPressAllButtonsInSequence(): void
+    {
+        $microwave = new Microwave([
+            new Multiply(2),
+            new Multiply(2),
+        ], Display::fromInt(4_096));
+
+        $this->assertSame(8_192, $microwave->pressAllButtonsInSequence()->getAsInt());
     }
 
     public function testCreateFromInput(): void
@@ -62,12 +73,22 @@ class MicrowaveTest extends TestCase
     public function testFindAllReachableNumbers(): void
     {
         $microwave = Microwave::createFromInput('[9] [*9] [/2] [1->9] [oct] [bksp]');
-        $allReachableNumbers = new Microwave([])->findAllReachableNumbers($microwave->getButtons(), 3);
+        $allReachableNumbers = iterator_to_array($microwave->findAllReachableNumbers(3));
+        $allReachableNumbers = array_unique($allReachableNumbers);
         sort($allReachableNumbers);
 
         $this->assertEquals(
             [0, 1, 2, 4, 5, 8, 9, 11, 13, 36, 40, 49, 81, 89, 99, 119, 121, 143, 729, 819, 891, 999],
             $allReachableNumbers,
         );
+    }
+
+    public function testFindAllReachableNumbersWithInfinitePressings(): void
+    {
+        $microwave = Microwave::createFromInput('[9] [*9] [/2] [1->9] [oct] [bksp]');
+        $allReachableNumbers = iterator_to_array($microwave->findAllReachableNumbers(PHP_INT_MAX));
+        $allReachableNumbers = array_unique($allReachableNumbers);
+
+        $this->assertSame(35_332_647, array_sum($allReachableNumbers));
     }
 }

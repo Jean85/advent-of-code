@@ -13,6 +13,9 @@ use Jean85\AdventOfCode\Xmas2026\Day5\Buttons\Replace;
 
 class Microwave
 {
+    /** @var array<int, true> */
+    private static array $cache;
+
     public function __construct(
         /** @var Button[] */
         public readonly array $buttons,
@@ -56,35 +59,49 @@ class Microwave
     public function pressAllButtonsInSequence(): Display
     {
         foreach ($this->buttons as $button) {
-            $this->display = $button->press($this->display);
+            $newDisplay = $button->press($this->display);
+
+            if ($newDisplay->isOverflowing()) {
+                return $this->display;
+            }
+
+            $this->display = $newDisplay;
         }
 
         return $this->display;
     }
 
     /**
-     * @param Button[] $possibleButtons
-     *
      * @return list<int>
      */
-    public function findAllReachableNumbers(array $possibleButtons, int $upTo): array
+    public function findAllReachableNumbers(int $upTo): array
     {
-        if (count($this->buttons) >= $upTo) {
-            $this->pressAllButtonsInSequence();
+        self::$cache = [];
 
-            return [$this->display->getAsInt()];
+        $microwave = new Microwave([]);
+        $microwave->findAllPossibleNumbersRecursively($this->buttons, $upTo);
+
+        return array_keys(self::$cache);
+    }
+
+    /**
+     * @param Button[] $possibleButtons
+     */
+    private function findAllPossibleNumbersRecursively(array $possibleButtons, int $upTo): void
+    {
+        if ($upTo-- > 0) {
+            foreach ($possibleButtons as $button) {
+                $nextStep = new Microwave([$button], $this->display);
+
+                $number = $nextStep->pressAllButtonsInSequence()->getAsInt();
+                if (self::$cache[$number] ?? false) {
+                    continue;
+                }
+
+                self::$cache[$number] = true;
+
+                $nextStep->findAllPossibleNumbersRecursively($possibleButtons, $upTo);
+            }
         }
-
-        /** @var array<int, true> $reachableNumbers */
-        $reachableNumbers = [];
-
-        foreach ($possibleButtons as $button) {
-            $nextStep = new Microwave([...$this->buttons, $button], $this->display);
-            $reachableNumbers = [...$reachableNumbers, ...$nextStep->findAllReachableNumbers($possibleButtons, $upTo)];
-        }
-
-        $this->pressAllButtonsInSequence();
-
-        return array_unique([...$reachableNumbers, $this->display->getAsInt()]);
     }
 }

@@ -5,28 +5,28 @@ declare(strict_types=1);
 namespace Jean85\AdventOfCode\Xmas2026\Day5;
 
 use Jean85\AdventOfCode\Input;
+use Jean85\AdventOfCode\SecondPartSolutionInterface;
 use Jean85\AdventOfCode\SolutionInterface;
-use Jean85\AdventOfCode\Xmas2026\Day4\Barcode;
 
-class Day5Solution implements SolutionInterface
+class Day5Solution implements SolutionInterface, SecondPartSolutionInterface
 {
-    public function solve(?string $input = null): string
+    private function searchReachableNumbers(?string $input, int $upTo): string
     {
         $input ??= Input::read(__DIR__);
         $microwave = Microwave::createFromInput($input);
 
         return (string) array_sum(
-            new Microwave([])->findAllReachableNumbers($microwave->getButtons(), 3),
+            $microwave->findAllReachableNumbers($upTo),
         );
+    }
+
+    public function solve(?string $input = null): string
+    {
+        return $this->searchReachableNumbers($input, 3);
     }
 
     public function solveSecondPart(?string $input = null): string
     {
-        $input ??= Input::read(__DIR__);
-        $input = str_replace(PHP_EOL, '', $input);
-
-        $barcode = Barcode::fromInput($input);
-
-        return (string) count($barcode->findShortestPattern());
+        return $this->searchReachableNumbers($input, PHP_INT_MAX);
     }
 }

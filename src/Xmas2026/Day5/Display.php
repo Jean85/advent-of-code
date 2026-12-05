@@ -52,4 +52,9 @@ class Display
     {
         return $this->numbers;
     }
+
+    public function isOverflowing(): bool
+    {
+        return strlen($this->getAsString()) > 4;
+    }
 }

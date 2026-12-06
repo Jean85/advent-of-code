@@ -7,6 +7,7 @@ namespace Jean85\AdventOfCode\Xmas2026\Day6;
 use Jean85\AdventOfCode\Coordinates;
 use Jean85\AdventOfCode\Direction;
 use Jean85\AdventOfCode\Map;
+use Webmozart\Assert\Assert;
 
 class LightGrid
 {
@@ -17,7 +18,7 @@ class LightGrid
 
     private function __construct() {}
 
-    public static function fromInput(string $input): self
+    public static function fromInput(string $input, Light ...$alignedLights): self
     {
         $lightGrid = new self();
 
@@ -32,22 +33,63 @@ class LightGrid
             }
         }
 
-        $lightGrid->initMap();
+        $lightGrid->initMap(...$alignedLights);
 
         return $lightGrid;
     }
 
-    private function initMap(): void
+    private function initMap(Light ...$alignedLights): void
     {
         $this->map = new Map();
 
-        $this->initMapEdges();
-        $this->initInnerLights();
+        $corners = array_filter($this->lights, static fn(Light $light) => $light->isCorner());
+        Assert::count($corners, 4, 'Expecting 4 corners, got ' . count($corners));
+
+        foreach ($corners as $corner) {
+            foreach ($corner->getLinkedLights() as $nonFirstEdge) {
+                $this->initMapEdges($corner, $nonFirstEdge);
+                $this->initInnerLights();
+
+                if ($this->mapIsAlignedTo(...$alignedLights)) {
+                    return;
+                }
+
+                $this->resetAllCoordinates();
+            }
+        }
+
+        throw new \RuntimeException('Unable to align map');
     }
 
-    private function initMapEdges(): void
+    private function mapIsAlignedTo(Light ...$alignedLights): bool
     {
-        $light = $prevLight = $this->findCorner();
+        if (empty($alignedLights)) {
+            return true;
+        }
+
+        $firstLight = array_shift($alignedLights);
+        $this->moveAllCoordinates(
+            $this->getLight($firstLight->id)->getCoordinates(),
+            $firstLight->getCoordinates(),
+        );
+
+        foreach ($alignedLights as $alignedLight) {
+            $realLight = $this->lights[$alignedLight->id]
+                ?? throw new \LogicException('Missing light with ID ' . $alignedLight->id);
+            $distanceFromExpectedPosition = $alignedLight->getCoordinates()
+                ->getManhattanDistanceFrom($realLight->getCoordinates());
+            if ($distanceFromExpectedPosition > 0) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private function initMapEdges(Light $startingCorner, Light $nonFirstEdge): void
+    {
+        $light = $startingCorner;
+        $prevLight = $nonFirstEdge;
         $coordinates = new Coordinates(0, 0);
         $this->addToMap($coordinates, $light);
         $direction = Direction::Right;
@@ -92,17 +134,6 @@ class LightGrid
         return $this->map->get($middle);
     }
 
-    private function findCorner(): Light
-    {
-        foreach ($this->lights as $light) {
-            if ($light->isCorner()) {
-                return $light;
-            }
-        }
-
-        throw new \LogicException('Light grid cannot find a corner.');
-    }
-
     private function addToMap(Coordinates $coordinates, Light $light): void
     {
         $this->map->add($coordinates, $light);
@@ -112,5 +143,26 @@ class LightGrid
     public function getLight(int $id): Light
     {
         return $this->lights[$id] ??= new Light($id);
+    }
+
+    private function resetAllCoordinates(): void
+    {
+        foreach ($this->lights as $light) {
+            $light->setCoordinates(null);
+        }
+    }
+
+    private function moveAllCoordinates(Coordinates $from, Coordinates $to): void
+    {
+        $deltaX = $to->x - $from->x;
+        $deltaY = $to->y - $from->y;
+
+        foreach ($this->lights as $light) {
+            $newCoordinates = $light->getCoordinates()
+                ->moveToward(Direction::Right, $deltaX)
+                ->moveToward(Direction::Down, $deltaY);
+
+            $light->setCoordinates($newCoordinates);
+        }
     }
 }

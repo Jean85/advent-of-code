@@ -10,11 +10,24 @@ class Light
 {
     /** @var array<int, self> */
     private array $linkedLights = [];
-    private Coordinates $coordinates;
+    private ?Coordinates $coordinates = null;
 
     public function __construct(
         public readonly int $id,
     ) {}
+
+    public function getCoordinates(): Coordinates
+    {
+        return $this->coordinates;
+    }
+
+    /**
+     * @return self[]
+     */
+    public function getLinkedLights(): array
+    {
+        return $this->linkedLights;
+    }
 
     public function link(self $otherLight): void
     {
@@ -32,9 +45,14 @@ class Light
         return count($this->linkedLights) === 3;
     }
 
-    public function setCoordinates(Coordinates $coordinates): void
+    /**
+     * @return $this
+     */
+    public function setCoordinates(?Coordinates $coordinates): self
     {
         $this->coordinates = $coordinates;
+
+        return $this;
     }
 
     public function isPlaced(): bool
@@ -69,7 +87,7 @@ class Light
         );
 
         if (count($unplacedLights) !== 1) {
-            throw new \RuntimeException('Unplaced light is not one');
+            throw new \RuntimeException('Unplaced light is not one, got ' . count($unplacedLights));
         }
 
         return array_first($unplacedLights);

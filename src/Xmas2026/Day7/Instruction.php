@@ -8,6 +8,8 @@ use Jean85\AdventOfCode\Coordinates;
 
 abstract class Instruction
 {
+    private readonly Coordinates $cachedResult;
+
     final public static function createFromInput(string $input): self
     {
         \Safe\preg_match('/^([A-Z]+) (is at|is between|is) (?:([+-]?\d+),([+-]?\d+)|([A-Z]+) and ([A-Z]+))(?: from ([A-Z]+))?$/', $input, $matches);
@@ -23,5 +25,17 @@ abstract class Instruction
         public readonly string $name,
     ) {}
 
-    abstract public function solve(InstructionList $list): Coordinates;
+    final public function solve(InstructionList $list): Coordinates
+    {
+        return $this->cachedResult ??= $this->solveInternally($list);
+    }
+
+    abstract protected function solveInternally(InstructionList $list): Coordinates;
+
+    abstract public function reverse(Node $originNode, InstructionList $instructionList): void;
+
+    public function __toString(): string
+    {
+        return $this->name;
+    }
 }

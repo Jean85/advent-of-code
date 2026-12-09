@@ -17,12 +17,28 @@ class RelativePosition extends Instruction
         parent::__construct($name);
     }
 
-    public function solve(InstructionList $list): Coordinates
+    public function solveInternally(InstructionList $list): Coordinates
     {
-        $otherNode = $list->getInstructionFor($this->otherNode);
+        $otherNode = $list->getNode($this->otherNode);
 
-        return $otherNode->solve($list)
+        return $otherNode->getPosition()
             ->moveToward(Direction::Right, $this->relativeCoordinates->x)
             ->moveToward(Direction::Down, $this->relativeCoordinates->y);
+    }
+
+    public function reverse(Node $originNode, InstructionList $instructionList): void
+    {
+        $currentNode = $instructionList->getNode($this->name);
+        if ($currentNode->isPositionSet()) {
+            return;
+        }
+
+        $currentNode->addInstruction(
+            new self(
+                $currentNode->name,
+                new Coordinates(-$this->relativeCoordinates->x, -$this->relativeCoordinates->y),
+                $originNode->name,
+            ),
+        );
     }
 }

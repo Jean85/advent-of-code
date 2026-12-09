@@ -15,8 +15,13 @@ class ExactPosition extends Instruction
         parent::__construct($name);
     }
 
-    public function solve(InstructionList $list): Coordinates
+    public function solveInternally(InstructionList $list): Coordinates
     {
         return $this->position;
+    }
+
+    public function reverse(Node $originNode, InstructionList $instructionList): void
+    {
+        // noop - not reversible
     }
 }

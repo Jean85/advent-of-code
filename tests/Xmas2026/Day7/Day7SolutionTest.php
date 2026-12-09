@@ -27,9 +27,8 @@ D is between E and B';
 
     public function testPartTwo(): void
     {
-        self::markTestIncomplete();
         $day7Solution = new Day7Solution();
 
-        $this->assertSame('193050', $day7Solution->solveSecondPart(self::TEST_INPUT));
+        $this->assertSame('193050', $day7Solution->solveSecondPart());
     }
 }

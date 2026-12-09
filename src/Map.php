@@ -66,6 +66,19 @@ class Map
         }
     }
 
+    /**
+     * @return \Generator<array{positive-int, T}>
+     */
+    public function getAllValidElements(): \Generator
+    {
+        $i = 1;
+        foreach ($this->map as $column) {
+            foreach ($column as $element) {
+                yield $i++ => $element;
+            }
+        }
+    }
+
     public function getMaxCoordinates(): Coordinates
     {
         return $this->maxCoordinates;

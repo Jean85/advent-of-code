@@ -22,9 +22,8 @@ Password length: 8';
 
     public function testPartTwo(): void
     {
-        self::markTestIncomplete();
         $day8Solution = new Day8Solution();
 
-        $this->assertSame('193050', $day8Solution->solveSecondPart(self::TEST_INPUT));
+        $this->assertSame('edebcaac', $day8Solution->solveSecondPart(self::TEST_INPUT));
     }
 }

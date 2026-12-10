@@ -19,20 +19,37 @@ class PasswordGenerator
         return new self($matches[1], (int) $matches[2], (int) $matches[3]);
     }
 
-    public function generatePassword(): string
+    public function generatePassword(int $increasedLength = 0): string
     {
-        $password = $this->seed;
-        $neededLength = $this->passwordStart + $this->passwordLength;
-        $step = 1;
+        $password = '';
+        $passwordStart = $this->passwordStart + $increasedLength;
+
+        foreach (range(0, $this->passwordLength - 1) as $i) {
+            $password .= $this->findCharRecursivelyAt($passwordStart + $i);
+        }
+
+        return $password;
+    }
+
+    private function findCharRecursivelyAt(int $position): string
+    {
+        if ($position <= strlen($this->seed)) {
+            return $this->seed[$position - 1];
+        }
+
+        if ($position < 50) {
+            $n = 0;
+        } else {
+            $n = (int) (sqrt($position * 2) - 1);
+        }
 
         do {
-            $password .= $password
-                |> substr(?, $step - 1, $step)
-                |> strrev(...);
+            ++$n;
+            $triangle = $n * ($n + 1) / 2;
+        } while ((strlen($this->seed) + $triangle) < $position);
 
-            ++$step;
-        } while (strlen($password) < $neededLength);
+        $diff = $triangle + strlen($this->seed) - $position;
 
-        return substr($password, $this->passwordStart - 1, $this->passwordLength);
+        return $this->findCharRecursivelyAt($n + (int) $diff);
     }
 }

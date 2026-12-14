@@ -49,4 +49,18 @@ enum Direction
             self::Left,
         ];
     }
+
+    public function opposite(): self
+    {
+        return match ($this) {
+            self::Up => self::Down,
+            self::UpLeft => self::DownRight,
+            self::UpRight => self::DownLeft,
+            self::Down => self::Up,
+            self::DownLeft => self::UpRight,
+            self::DownRight => self::UpLeft,
+            self::Left => self::Right,
+            self::Right => self::Left,
+        };
+    }
 }

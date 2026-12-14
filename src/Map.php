@@ -102,22 +102,33 @@ class Map
 
     public function draw(): void
     {
-        foreach ($this->getAll() as $data) {
-            [$coordinates, $tile] = $data;
+        echo $this->__toString();
+        echo PHP_EOL;
+        echo PHP_EOL;
+    }
+
+    public function __toString(): string
+    {
+        $string = '';
+
+        /**
+         * @var Coordinates $coordinates
+         * @var T $tile
+         */
+        foreach ($this->getAll() as [$coordinates, $tile]) {
             if ($coordinates->x === 0) {
-                echo PHP_EOL;
+                $string .= PHP_EOL;
             }
 
             if ($tile && property_exists($tile, 'value')) {
-                echo $tile->value;
+                $string .= $tile->value;
             } elseif (false === $tile) {
-                echo ' ';
+                $string .= ' ';
             } else {
-                echo (string) $tile;
+                $string .= $tile;
             }
         }
 
-        echo PHP_EOL;
-        echo PHP_EOL;
+        return $string;
     }
 }

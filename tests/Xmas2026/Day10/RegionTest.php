@@ -18,7 +18,7 @@ class RegionTest extends TestCase
         $this->assertSame($expectedCost, $region->calculateInstructionTotalCost());
     }
 
-    public static function costDataProvider()
+    public static function costDataProvider(): array
     {
         return [
             [28, '###################
@@ -36,6 +36,42 @@ class RegionTest extends TestCase
 #....S#....S#....S#....S#
 #########################'],
             [48, '#########################
+#@..#...#@....#.#@......#
+#.#.#.#.#.#####.#.#.#####
+#.#...#.#.#.....#.#.....#
+#.#######.#.###.#.#####.#
+#...#...#.#...#.#.#...#.#
+#.#.#.###.###.#.#.###.#.#
+#.#....S#.....#S#...#..S#
+#########################'],
+        ];
+    }
+    #[DataProvider('broadcastDataProvider')]
+    public function testCalculateBroadcastInstructionCost(int $expectedCost, string $input): void
+    {
+        $region = new Region($input);
+
+        $this->assertSame($expectedCost, $region->calculateBroadcastInstructionCost());
+    }
+
+    public static function broadcastDataProvider(): array
+    {
+        return [
+            'this' => [21, '###################
+#@#...#@....#@....#
+#.#.#.#.###.#.#####
+#...#.#.#.#.#.#...#
+#.#####.#.#.#.#.#.#
+#....S#...#S#...#S#
+###################'],
+            [16, '#########################
+#@..#.#@....#@..#.#@....#
+#.###.#.#####.#.#.#####.#
+#.....#.#...#.#.#.#.#...#
+#####.#.#.###.###.#.#.###
+#....S#....S#....S#....S#
+#########################'],
+            [34, '#########################
 #@..#...#@....#.#@......#
 #.#.#.#.#.#####.#.#.#####
 #.#...#.#.#.....#.#.....#

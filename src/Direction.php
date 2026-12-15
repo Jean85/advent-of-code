@@ -15,6 +15,17 @@ enum Direction
     case Left;
     case Right;
 
+    public static function fromName(string $name): self
+    {
+        foreach (self::cases() as $case) {
+            if ($case->name === $name) {
+                return $case;
+            }
+        }
+
+        throw new \InvalidArgumentException('Name does not match: ' . $name);
+    }
+
     public function turnClockWise(): self
     {
         return match ($this) {

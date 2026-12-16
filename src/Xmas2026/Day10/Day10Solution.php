@@ -8,7 +8,7 @@ use Jean85\AdventOfCode\Input;
 use Jean85\AdventOfCode\SecondPartSolutionInterface;
 use Jean85\AdventOfCode\SolutionInterface;
 
-class Day10Solution implements SolutionInterface # , SecondPartSolutionInterface
+class Day10Solution implements SolutionInterface, SecondPartSolutionInterface
 {
     public function solve(?string $input = null): string
     {

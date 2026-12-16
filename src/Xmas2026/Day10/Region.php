@@ -91,19 +91,16 @@ class Region
      */
     private function calculateBroadcastCost(array $robotStartingPositions): array
     {
-        /** @var array<string, array{robots: array<string, Coordinates>, list<Direction>}> $positionsToExplore */
-        $positionsToExplore = [
+        $positionsToExplore = new \SplPriorityQueue();
+        $positionsToExplore->insert(
             [
                 'robots' => $robotStartingPositions,
                 'instructions' => [],
-                'h' => $this->getMaxRobotDistance($robotStartingPositions),
             ],
-        ];
+            PHP_INT_MAX - $this->getMaxRobotDistance($robotStartingPositions),
+        );
 
-        while (! empty($positionsToExplore)) {
-            usort($positionsToExplore, static fn($a, $b): int => count($a['instructions']) <=> count($b['instructions']));
-            $current = array_shift($positionsToExplore);
-
+        while ($current = $positionsToExplore->extract()) {
             $robotPositions = $current['robots'];
             $maxDistance = $this->getMaxRobotDistance($robotPositions);
             if ($maxDistance === 0) {
@@ -122,11 +119,13 @@ class Region
                 $instructions = $current['instructions'];
                 $instructions[] = $direction;
                 $newRobotPositions = $this->moveRobots($robotPositions, $direction);
-                $positionsToExplore[] = [
-                    'robots' => $newRobotPositions,
-                    'instructions' => $instructions,
-                    'h' => 1 + $currentCost + $this->getMaxRobotDistance($newRobotPositions),
-                ];
+                $positionsToExplore->insert(
+                    [
+                        'robots' => $newRobotPositions,
+                        'instructions' => $instructions,
+                    ],
+                    PHP_INT_MAX - (1 + $currentCost + $this->getMaxRobotDistance($newRobotPositions)),
+                );
             }
         }
 

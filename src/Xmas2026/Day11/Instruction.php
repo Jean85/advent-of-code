@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Jean85\AdventOfCode\Xmas2026\Day11;
 
+use Webmozart\Assert\Assert;
+
 abstract class Instruction
 {
     public static function createFrom(string $input): self
@@ -14,31 +16,30 @@ abstract class Instruction
 
         $operation = substr($input, 6);
         $condition = null;
+        $conditionValue = null;
 
         if (str_contains($input, ' if ')) {
-            [$operation, $condition] =  explode(' if ', $operation);
+            [$operation, $conditionInput] =  explode(' if ', $operation);
+            [$condition, $conditionValue] = explode(' ', substr($conditionInput, 4));
         }
 
         if (str_starts_with($operation, 'acc + ')) {
-            return new Addition((int) substr($operation, 6), $condition);
+            return new Addition((int) substr($operation, 6), $condition, (int) $conditionValue);
         }
         if (str_ends_with($operation, ' - acc')) {
-            return new Subtraction((int) substr($operation, 0, -6), $condition);
+            return new Subtraction((int) substr($operation, 0, -6), $condition, (int) $conditionValue);
         }
     }
 
     public function __construct(
         public readonly int $operand,
         public readonly ?string $condition = null,
+        public readonly ?int $conditionValue = null,
     ) {
-        if (
-            $this->condition
-            && (
-                ! str_contains($this->condition, ' > ')
-                && ! str_contains($this->condition, ' < ')
-            )
-        ) {
-            throw new \InvalidArgumentException('Invalid condition: ' . $this->condition);
+        if ($this->condition || $this->conditionValue) {
+            Assert::notNull($this->condition);
+            Assert::notNull($this->conditionValue);
+            Assert::inArray($this->condition, ['<', '>']);
         }
     }
 
@@ -57,15 +58,74 @@ abstract class Instruction
             return true;
         }
 
-        $conditionOperator = $this->condition[4];
-        $comparationValue = (int) substr($this->condition, 6);
-
-        return match ($conditionOperator) {
-            '>' => $accumulator > $comparationValue,
-            '<' => $accumulator < $comparationValue,
-            default => throw new \InvalidArgumentException('Invalid condition: ' . $this->condition),
+        return match ($this->condition) {
+            '>' => $accumulator > $this->conditionValue,
+            '<' => $accumulator < $this->conditionValue,
         };
     }
 
     abstract protected function applyOperation(int $accumulator): int;
+
+    /**
+     * @param Range[] $ranges
+     *
+     * @return \Generator<int>
+     */
+    public function reverse(array $ranges, Instruction ...$instructions): \Generator
+    {
+        echo 'remaining instructions: ' . count($instructions) . PHP_EOL;
+
+        $ranges = Range::compact($ranges);
+        if (empty($instructions)) {
+            yield from $this->splitRanges($ranges);
+
+            return;
+        }
+
+        $instruction = array_pop($instructions);
+
+        yield from $instruction->reverse($this->splitRanges($ranges), ...$instructions);
+    }
+
+    abstract protected function reverseApplyOperation(Range $range): Range;
+
+    /**
+     * @param Range[] $ranges
+     *
+     * @return Range[]
+     */
+    private function splitRanges(array $ranges): array
+    {
+        $splitRanges = [];
+        foreach ($ranges as $range) {
+            $reversedRange = $this->reverseApplyOperation($range);
+
+            if (! $this->condition) {
+                $splitRanges[] = $reversedRange;
+                continue;
+            }
+
+            // Branch where the instruction was skipped: acc unchanged, condition failed
+            [$skipStart, $skipEnd] = match ($this->condition) {
+                '>' => [$range->start, min($range->end, $this->conditionValue)],
+                '<' => [max($range->start, $this->conditionValue), $range->end],
+            };
+
+            if ($skipStart <= $skipEnd) {
+                $splitRanges[] = new Range($skipStart, $skipEnd);
+            }
+
+            // Branch where the instruction ran: reverse the op, keep where condition held
+            [$appliedStart, $appliedEnd] = match ($this->condition) {
+                '>' => [max($reversedRange->start, $this->conditionValue + 1), $reversedRange->end],
+                '<' => [$reversedRange->start, min($reversedRange->end, $this->conditionValue - 1)],
+            };
+
+            if ($appliedStart <= $appliedEnd) {
+                $splitRanges[] = new Range($appliedStart, $appliedEnd);
+            }
+        }
+
+        return Range::compact($splitRanges);
+    }
 }

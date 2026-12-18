@@ -10,4 +10,12 @@ class Addition extends Instruction
     {
         return $accumulator + $this->operand;
     }
+
+    protected function reverseApplyOperation(Range $range): Range
+    {
+        return new Range(
+            $range->start - $this->operand,
+            $range->end - $this->operand,
+        );
+    }
 }

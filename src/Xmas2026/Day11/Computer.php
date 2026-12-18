@@ -11,6 +11,15 @@ class Computer
     /** @var list<Instruction> */
     public readonly array $instructions;
 
+    public static function create(string $input): self
+    {
+        $instructions = $input
+                |> explode(PHP_EOL, ?)
+                |> array_map(Instruction::createFrom(...), ?);
+
+        return new self(...$instructions);
+    }
+
     public function __construct(Instruction ...$instructions)
     {
         $this->instructions = $instructions;
@@ -23,5 +32,18 @@ class Computer
         }
 
         return $this->accumulator;
+    }
+
+    /**
+     * @return \Generator<Range>
+     */
+    public function reverseRunProgram(): \Generator
+    {
+        $ranges = [new Range($this->accumulator, $this->accumulator)];
+        $instructions = $this->instructions;
+
+        $instruction = array_pop($instructions);
+
+        return $instruction->reverse($ranges, ...$instructions);
     }
 }

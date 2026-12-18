@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 
 class Day11SolutionTest extends TestCase
 {
-    private const string TEST_INPUT = 'acc = acc + 48 if acc < 460
+    public const string TEST_INPUT = 'acc = acc + 48 if acc < 460
 acc = 1538 - acc
 acc = 2109 - acc if acc > 1055
 acc = acc + 513
@@ -31,10 +31,8 @@ acc = acc + -359';
 
     public function testPartTwo(): void
     {
-        self::markTestIncomplete();
         $day11Solution = new Day11Solution();
 
-        $this->assertSame($expectedMap, Mainboard::from($input)->deduceSingleCircuit()->getMap()->__toString());
-        $this->assertSame($expected, $day11Solution->solveSecondPart($input));
+        $this->assertSame('40', $day11Solution->solveSecondPart(self::TEST_INPUT));
     }
 }

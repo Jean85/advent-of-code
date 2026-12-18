@@ -10,4 +10,12 @@ class Subtraction extends Instruction
     {
         return $this->operand - $accumulator;
     }
+
+    protected function reverseApplyOperation(Range $range): Range
+    {
+        return new Range(
+            $this->operand - $range->end,
+            $this->operand - $range->start,
+        );
+    }
 }
